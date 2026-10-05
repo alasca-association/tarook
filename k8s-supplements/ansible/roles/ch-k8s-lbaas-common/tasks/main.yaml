@@ -10,9 +10,8 @@
       ANSIBLE_HASHI_VAULT_URL: "{{ lookup('env', 'VAULT_ADDR') }}"
       ANSIBLE_HASHI_VAULT_CA_CERT: "{{ lookup('env', 'VAULT_CACERT') }}"
     block:
-    - name: Lookup shared secret in Vault  # noqa ignore-errors
+    - name: Lookup shared secret in Vault
       no_log: true  # prevent secret from being exposed
-      ignore_errors: true
       community.hashi_vault.vault_kv2_get:
         path: "{{ ch_k8s_lbaas_shared_secret_vault_path }}"
         engine_mount_point: "{{ ch_k8s_lbaas_shared_secret_vault_mount_point }}"
@@ -23,13 +22,23 @@
         secret_id: "{{ vault_caller_secret_id }}"
         token_validate: false
       register: shared_secret_lookup
+      # HACK: Unfortunately the hashi_vault module does not provide more granular
+      #       error reporting than failure or success which is why we have to
+      #       check the failure message.
+      failed_when: >
+        shared_secret_lookup is failed
+        and not (shared_secret_lookup.msg | default("")).startswith("Invalid or missing path")
+
+    - set_fact:
+        lbaas_shared_secret_avail_in_vault: >
+          (shared_secret_lookup.data.data.shared_secret | default("")) != ""
 
     # In a future release, when dropping the shared secret option from
     # the configuration, the when-condition should be changed to
-    #   when: shared_secret_lookup is failed
+    #   when: not lbaas_shared_secret_avail_in_vault
     - name: Generate shared secret if none exists, yet
       when:
-      - shared_secret_lookup is failed
+      - not lbaas_shared_secret_avail_in_vault
       - ch_k8s_lbaas_shared_secret is none
       set_fact:
         ch_k8s_lbaas_shared_secret_gen: "{{ lookup('pipe', 'dd if=/dev/urandom bs=30 count=1 status=none | base64') }}"
@@ -83,9 +92,8 @@
       ANSIBLE_HASHI_VAULT_URL: "{{ lookup('env', 'VAULT_ADDR') }}"
       ANSIBLE_HASHI_VAULT_CA_CERT: "{{ lookup('env', 'VAULT_CACERT') }}"
     block:
-    - name: Lookup shared secret in Vault  # noqa ignore-errors
+    - name: Lookup shared secret in Vault
       no_log: true  # prevent secret from being exposed
-      ignore_errors: true
       community.hashi_vault.vault_kv2_get:
         path: "{{ ch_k8s_lbaas_shared_secret_vault_path }}"
         engine_mount_point: "{{ ch_k8s_lbaas_shared_secret_vault_mount_point }}"
@@ -96,11 +104,17 @@
         secret_id: "{{ vault_caller_secret_id }}"
         token_validate: false
       register: shared_secret_lookup
+      # HACK: Unfortunately the hashi_vault module does not provide more granular
+      #       error reporting than failure or success which is why we have to
+      #       check the failure message.
+      failed_when: >
+        shared_secret_lookup is failed
+        and not (shared_secret_lookup.msg | default("")).startswith("Invalid or missing path")
 
     # NOTE: We don't require explicit consent here as the deletion is not
     #       actually destructive. Users are able to undelete.
     - name: Delete shared secret from Vault  # noqa ignore-errors
-      when: shared_secret_lookup is not failed
+      when: "'data' in (shared_secret_lookup.data | default({}))"
       community.hashi_vault.vault_kv2_delete:
         path: "{{ ch_k8s_lbaas_shared_secret_vault_path }}"
         engine_mount_point: "{{ ch_k8s_lbaas_shared_secret_vault_mount_point }}"
