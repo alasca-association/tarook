@@ -2,7 +2,8 @@
 
 rc="$(mktemp)"
 echo 0 > "$rc"
-find . -name '*.gpg' -print0 | while IFS= read -r -d '' keyfile; do
+# @TODO: Revert commit which excludes Kubernetes package signing key once the key got rotated
+find . -name '*.gpg' ! -path './k8s-core/ansible/roles/k8s-packages/files/apt-key.gpg' -print0 | while IFS= read -r -d '' keyfile; do
     echo "INFO: Checking key $keyfile"
     if (file --mime-type --brief "$keyfile" | grep --quiet '^application/pgp-keys$'); then
         echo "INFO: Found PGP public key"
