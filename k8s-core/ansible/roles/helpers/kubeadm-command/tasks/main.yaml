@@ -19,6 +19,8 @@
     shell: "umask 077 && {{ kubeadm_expression | map('quote') | join(' ') }}"
     async: 1800
     poll: 3
+    register: kubeadm_command_worker
+    until: kubeadm_command_worker is not failed
     retries: "{{ kubeadm_retries | default(0) }}"
     delay: "{{ kubeadm_delay | default(0) }}"
 
@@ -32,16 +34,17 @@
       shell: "umask 077 && {{ kubeadm_expression | map('quote') | join(' ') }}"
       async: 1800
       poll: 3
+      register: kubeadm_command_cp
+      until: kubeadm_command_cp is not failed
       retries: "{{ kubeadm_retries | default(0) }}"
       delay: "{{ kubeadm_delay | default(0) }}"
-      register: kubeadm_command
     always:
     - include_tasks: reveal-ca-key.yaml
     - name: Fail if kubeadm command failed
-      when: kubeadm_command.rc != 0
+      when: kubeadm_command_cp.rc != 0
       fail:
         msg: |
           Running '{{ kubeadm_expression | map('quote') | join(' ') }}' failed with the following output:
 
-          {{ kubeadm_command.stderr }}
+          {{ kubeadm_command_cp.stderr }}
 ...

@@ -4,12 +4,13 @@
     - do_upgrade | bool
     - "'masters' in group_names"
   block:
-    - name: Run kubeadm upgrade node preflight on CP node  # noqa no-changed-when
+    - name: Run kubeadm upgrade node phase preflight on CP node  # noqa no-changed-when
       vars:
         kubeadm_expression:
           - "kubeadm"
           - "upgrade"
           - "node"
+          - "phase"
           - "preflight"
           - "--patches"
           - "/etc/kubernetes/kubeadm-patches"
@@ -38,12 +39,13 @@
     - do_upgrade | bool
     - "'workers' in group_names"
   block:
-    - name: Run kubeadm upgrade node preflight on worker node  # noqa no-changed-when
+    - name: Run kubeadm upgrade node phase preflight on worker node  # noqa no-changed-when
       vars:
         kubeadm_expression:
           - "kubeadm"
           - "upgrade"
           - "node"
+          - "phase"
           - "preflight"
         kubeadm_retries: "{{ error_retries }}"
         kubeadm_delay: "{{ error_delay }}"
