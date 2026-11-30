@@ -1,0 +1,25 @@
+Updated default version of helm chart flux2 of https://github.com/fluxcd-community/helm-charts from 2.18.4 to 2.20.0
+
+.. important::
+
+   The flux2 chart v2.20.0 ships Flux v2.10.0.
+
+   Flux v2.9 `removed further deprecated beta APIs <https://github.com/fluxcd/flux2/discussions/5572>`__,
+   namely ``image.toolkit.fluxcd.io/v1beta2`` and ``notification.toolkit.fluxcd.io/v1beta2``.
+   Flux resources already stored in the cluster are migrated automatically
+   by a pre-upgrade hook when the chart is upgraded.
+
+   .. note::
+
+      If you want to upgrade from a version <2.18.4 you must upgrade to 2.18.4 first.
+
+   Manifests you apply yourself (e.g. from Git) must be updated to the
+   stable API versions before upgrading, otherwise they will be rejected.
+   ``flux migrate -v 2.8 -f <path>`` rewrites them for you.
+
+   Flux v2.10 promotes ``Alert`` and ``Provider`` to ``notification.toolkit.fluxcd.io/v1``.
+   ``notification.toolkit.fluxcd.io/v1beta3`` still works with this release but is deprecated.
+   Migrate your manifests after upgrading with ``flux migrate -v 2.10 -f <path>``.
+   Fields which do not exist in ``v1`` anymore are dropped, ``flux migrate`` lists them.
+
+_
