@@ -20,9 +20,6 @@
           - "apply"
           - "phase"
           - "preflight"
-          - "--patches"
-          - "/etc/kubernetes/kubeadm-patches"
-          - "--certificate-renewal=false"
         kubeadm_retries: "{{ error_retries }}"
         kubeadm_delay: "{{ error_delay }}"
       include_role:

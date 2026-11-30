@@ -1,67 +1,54 @@
 ---
-- name: Run kubeadm upgrade node on CP node
+# NOTE: kubeadm-upgrade-node-phase-preflight does not support the --patches and
+#       --certificate-renewal arguments. Since this does not leave anything specific,
+#       this task is for both control plane and worker nodes.
+- name: Run kubeadm upgrade node preflight # noqa no-changed-when
+  when:
+    - do_upgrade | bool
+  vars:
+    kubeadm_expression:
+      - "kubeadm"
+      - "upgrade"
+      - "node"
+      - "phase"
+      - "preflight"
+    kubeadm_retries: "{{ error_retries }}"
+    kubeadm_delay: "{{ error_delay }}"
+  include_role:
+    name: helpers/kubeadm-command
+
+- name: Run kubeadm upgrade node on CP node  # noqa no-changed-when
   when:
     - do_upgrade | bool
     - "'masters' in group_names"
-  block:
-    - name: Run kubeadm upgrade node phase preflight on CP node  # noqa no-changed-when
-      vars:
-        kubeadm_expression:
-          - "kubeadm"
-          - "upgrade"
-          - "node"
-          - "phase"
-          - "preflight"
-          - "--patches"
-          - "/etc/kubernetes/kubeadm-patches"
-          - "--certificate-renewal=false"
-        kubeadm_retries: "{{ error_retries }}"
-        kubeadm_delay: "{{ error_delay }}"
-      include_role:
-        name: helpers/kubeadm-command
-    - name: Run kubeadm upgrade node on CP node  # noqa no-changed-when
-      vars:
-        kubeadm_expression:
-          - "kubeadm"
-          - "upgrade"
-          - "node"
-          - "--patches"
-          - "/etc/kubernetes/kubeadm-patches"
-          - "--certificate-renewal=false"
-          # preflight checks are done by the previous task
-          - "--skip-phases"
-          - "preflight"
-      include_role:
-        name: helpers/kubeadm-command
+  vars:
+    kubeadm_expression:
+      - "kubeadm"
+      - "upgrade"
+      - "node"
+      - "--patches"
+      - "/etc/kubernetes/kubeadm-patches"
+      - "--certificate-renewal=false"
+      # preflight checks are done by a previous task
+      - "--skip-phases"
+      - "preflight"
+  include_role:
+    name: helpers/kubeadm-command
 
-- name: Run kubeadm upgrade node on worker node
+- name: Run kubeadm upgrade node on worker node  # noqa no-changed-when
   when:
     - do_upgrade | bool
     - "'workers' in group_names"
-  block:
-    - name: Run kubeadm upgrade node phase preflight on worker node  # noqa no-changed-when
-      vars:
-        kubeadm_expression:
-          - "kubeadm"
-          - "upgrade"
-          - "node"
-          - "phase"
-          - "preflight"
-        kubeadm_retries: "{{ error_retries }}"
-        kubeadm_delay: "{{ error_delay }}"
-      include_role:
-        name: helpers/kubeadm-command
-    - name: Run kubeadm upgrade node on worker node  # noqa no-changed-when
-      vars:
-        kubeadm_expression:
-          - "kubeadm"
-          - "upgrade"
-          - "node"
-          # preflight checks are done by the previous task
-          - "--skip-phases"
-          - "preflight"
-      include_role:
-        name: helpers/kubeadm-command
+  vars:
+    kubeadm_expression:
+      - "kubeadm"
+      - "upgrade"
+      - "node"
+      # preflight checks are done by a previous task
+      - "--skip-phases"
+      - "preflight"
+  include_role:
+    name: helpers/kubeadm-command
 
 # Running kubeadm upgrade node potentially resets
 # the KubeletConfiguration on the node
