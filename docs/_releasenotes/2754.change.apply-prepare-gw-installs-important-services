@@ -1,0 +1,1 @@
+the action script `apply-prepare-gw.sh` now also installs important services like the monitoring stack and the loadbalancer to the gateways.
