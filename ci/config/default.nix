@@ -173,6 +173,8 @@ in {
       virtualize_gpu = false;
       kubelet = {
         defaultOptions = {
+          # @TODO Remove once #909 is resolved
+          resolvConf = "/run/systemd/resolve/resolv.conf";
           maxPods = 110;
         };
         workerOptions = {
