@@ -75,6 +75,7 @@
             Env = [
               "wg_private_key_file=/root/wg.key"
               "wg_user=gitlab-ci-runner"
+              "wg_mtu=1320"
               "TF_VAR_keypair=gitlab-ci-runner"
               "HOME=/root"
             ];
