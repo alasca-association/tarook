@@ -75,7 +75,7 @@
     {
       "description": "Default nvidia-container-toolkit version in role defaults",
       "customType": "regex",
-      "managerFilePatterns": ["/^k8s-core/ansible/roles/nvidia-container-toolkit/defaults/main\\.yaml$/"],
+      "managerFilePatterns": ["/^nix/yk8s/nvidia\\.nix$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>.*?) packageName=(?<packageName>.*?)\\nnvidia_container_toolkit_version: \"(?<currentValue>.*?)\""
       ]
