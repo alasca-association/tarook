@@ -318,7 +318,7 @@ If the version shall be unpinned, set to: ``null``.
 
 **Default:**::
 
-  "12.0.0"
+  "12.1.0"
 
 
 **Example:**::
