@@ -723,7 +723,7 @@ If the version shall be unpinned, set to: ``null``.
 
 **Default:**::
 
-  "94.0.0"
+  "94.6.0"
 
 
 **Example:**::
