@@ -3,7 +3,7 @@ collections:
   - name: devsec.hardening
     version: 11.0.0
   - name: kubernetes.core
-    version: 6.6.0
+    version: 7.0.0
   - name: community.general
     version: 13.5.0
   - name: ansible.posix
