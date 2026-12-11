@@ -29,14 +29,14 @@ in {
 
         master_defaults = {
           flavor = "M";
-          image = "Ubuntu 24.04 LTS x64";
+          image = "Ubuntu 26.04 LTS x64";
         };
         worker_defaults = {
           flavor = "M";
-          image = "Ubuntu 24.04 LTS x64";
+          image = "Ubuntu 26.04 LTS x64";
         };
         gateway_defaults = {
-          image = "Debian 12 (bookworm)";
+          image = "Debian 13 (trixie)";
           flavor = "XS";
         };
 
