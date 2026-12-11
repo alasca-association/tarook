@@ -25,19 +25,19 @@ in {
 
         azs = ["AZ1" "AZ2" "AZ3"];
 
-        public_network = "shared-public-IPv4";
+        public_network = "public";
 
         master_defaults = {
-          flavor = "M";
-          image = "Ubuntu 26.04 LTS x64";
+          flavor = "SCS-2T-8-25s";
+          image = "Ubuntu 26.04";
         };
         worker_defaults = {
-          flavor = "M";
-          image = "Ubuntu 26.04 LTS x64";
+          flavor = "SCS-2T-8-25s";
+          image = "Ubuntu 26.04";
         };
         gateway_defaults = {
-          image = "Debian 13 (trixie)";
-          flavor = "XS";
+          flavor = "SCS-1T-1-15s";
+          image = "Debian 13";
         };
 
         nodes = {
