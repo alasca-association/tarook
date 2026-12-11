@@ -14,7 +14,7 @@ in {
     ###
     {
       # A reference for all available options can be found at
-      # https://docs.tarook.cloud/devel/user/reference/options/index.html
+      # https://docs.tarook.cloud/release/v<major-minor-version>/user/reference/options/index.html
       infra = {
         cluster_name = "devcluster";
         subnet_cidr = "192.168.67.0/24";
