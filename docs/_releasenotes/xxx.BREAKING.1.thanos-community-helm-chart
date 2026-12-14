@@ -1,0 +1,7 @@
+The Bitnami Thanos Helm chart has been replaced by
+the `Thanos Community Helm chart <https://github.com/thanos-community/helm-charts>`__.
+
+   .. note::
+
+      If you override Thanos chart values, adapt them to the structure of the Thanos Community Helm chart.
+_

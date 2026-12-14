@@ -167,7 +167,7 @@ Thanos
 By default, it writes its metrics into a SWIFT object storage container
 that resides in the same OpenStack project.
 
-We're deploying the `Bitnami Thanos Helm chart <https://github.com/bitnami/charts/tree/main/bitnami/thanos>`__
+We're deploying the `Thanos Community Helm chart <https://github.com/thanos-community/helm-charts>`__
 with adjusted values by default.
 Please refer to its documentation for further details.
 

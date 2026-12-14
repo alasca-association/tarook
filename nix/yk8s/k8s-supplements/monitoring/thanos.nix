@@ -183,10 +183,10 @@ in {
       default = "thanos-bucket-config";
     };
     thanos.helm = mkHelmReleaseOptions {
-      descriptionName = "Bitnami Thanos";
-      defaultChartRef = "oci://registry-1.docker.io/bitnamicharts/thanos";
-      # renovate: datasource=docker depName=registry-1.docker.io/bitnamicharts/thanos
-      defaultChartVersion = "17.3.1";
+      descriptionName = "Thanos Community";
+      defaultChartRef = "oci://ghcr.io/thanos-community/helm-charts/thanos";
+      # renovate: datasource=docker depName=ghcr.io/thanos-community/helm-charts/thanos
+      defaultChartVersion = "0.55.0";
       defaultReleaseNamespace = "monitoring";
       defaultReleaseName = "thanos";
       valuesDocUrl = "https://github.com/bitnami/charts/blob/main/bitnami/thanos/values.yaml";
@@ -200,23 +200,37 @@ in {
   in {
     global =
       {
-        # Original containers have been substituted, see https://github.com/bitnami/containers/issues/83267
-        security.allowInsecureImages = true;
+        objstore = {
+          createSecret = false;
+          secretName = cfg.thanos_config_secret_name;
+          secretKey = "objstore.yml";
+        };
+        serviceMonitor = {
+          enabled = true;
+          labels = cfg.common_labels;
+        };
       }
       // (lib.optionalAttrs (cfg.thanos_storage_class != null) {
         storageClass = cfg.thanos_storage_class;
       });
-    image.repository = "bitnamilegacy/thanos";
-    existingObjstoreSecret = cfg.thanos_config_secret_name;
     compactor = {
       enabled = true;
-      extraFlags = [
+      replicaCount = 1;
+      extraArgs = [
         "--no-debug.halt-on-error" # must exit for Kubernetes to restart it
+        "--log.level=info"
+        "--log.format=logfmt"
+        "--consistency-delay=30m"
       ];
-      retentionResolutionRaw = cfg.thanos_retention_resolution_raw;
-      retentionResolution5m = cfg.thanos_retention_resolution_5m;
-      retentionResolution1h = cfg.thanos_retention_resolution_1h;
+      retention = {
+        resolutionRaw = cfg.thanos_retention_resolution_raw;
+        resolution5m = cfg.thanos_retention_resolution_5m;
+        resolution1h = cfg.thanos_retention_resolution_1h;
+      };
       resources = cfg.thanos_compact_resources;
+      vpa = {
+        enabled = false;
+      };
       inherit affinity tolerations;
       persistence =
         {
@@ -229,8 +243,12 @@ in {
 
     storegateway = {
       enabled = true;
-      extraFlags =
-        lib.optional (cfg.thanos_storegateway_in_memory_max_size != null)
+      extraArgs =
+        [
+          "--log.level=info"
+          "--log.format=logfmt"
+        ]
+        ++ lib.optional (cfg.thanos_storegateway_in_memory_max_size != null)
         "--index-cache-size=${cfg.thanos_storegateway_in_memory_max_size}";
       resources = cfg.thanos_storegateway_resources;
       inherit affinity tolerations;
@@ -248,29 +266,32 @@ in {
     query = {
       enabled = true;
       resources = cfg.thanos_query_resources;
-      dnsDiscovery = {
-        enabled = true;
-        sidecarsService = "prometheus-operated";
-        sidecarsNamespace = cfg.thanos.helm.release_namespace;
-      };
       inherit affinity tolerations;
       pdb.create = false;
       replicaCount = 1;
-      extraFlags = [
+      extraArgs = [
         "--query.auto-downsampling"
         "--query.timeout=1m"
+        "--log.level=info"
+        "--log.format=logfmt"
       ];
+      endpoints = {
+        static =
+          [
+            "dnssrv+_grpc._tcp.prometheus-operated.monitoring.svc.cluster.local"
+          ]
+          ++ (map
+            (endpoints: "dnssrv+_grpc._tcp.${endpoints}.monitoring.svc.cluster.local")
+            cfg.thanos_query_additional_store_endpoints);
+      };
     };
+
     queryFrontend = {
       enabled = false;
     };
 
-    metrics = {
-      enabled = true;
-      serviceMonitor = {
-        enabled = true;
-        labels = cfg.common_labels;
-      };
+    receive = {
+      enabled = false;
     };
   };
 }

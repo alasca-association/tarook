@@ -92,8 +92,33 @@
   tags:
   - thanos
 
-# For helm charts of Bitnami the OCI format must be used
-# https://community.broadcom.com/tanzu/blogs/carlos-rodriguez-hernandez/2025/01/14/bitnami-helm-charts-moving-to-oci
+# TODO: @deprecated This task can be dropped in a release >=v18
+- name: Retrieve Thanos StatefulSets for Thanos Community migration
+  kubernetes.core.k8s_info:
+    kind: StatefulSet
+    namespace: "{{ monitoring_thanos_helm_release_namespace }}"
+    label_selectors:
+      - "app.kubernetes.io/instance={{ monitoring_thanos_helm_release_name }}"
+      - "app.kubernetes.io/version=0.39.2"
+  register: bitnami_thanos_statefulset
+  when: monitoring_use_thanos | bool
+  tags:
+  - thanos
+
+# TODO: @deprecated This task can be dropped in a release >=v18
+- name: Remove Bitnami Thanos StatefulSet for Thanos Community migration
+  kubernetes.core.k8s:
+    state: absent
+    kind: StatefulSet
+    namespace: "{{ monitoring_thanos_helm_release_namespace }}"
+    name: "{{ bitnami_thanos_statefulset.resources[0].metadata.name }}"
+    delete_options:
+      propagationPolicy: Background
+    wait: true
+  when: bitnami_thanos_statefulset.resources | default([]) | length > 0
+  tags:
+  - thanos
+
 - name: "{{ monitoring_use_thanos | ternary('I', 'Uni') }}nstall Thanos helm chart"
   kubernetes.core.helm:
     chart_repo_url: "{{ monitoring_thanos_helm_chart_repo_url }}"
