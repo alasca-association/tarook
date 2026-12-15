@@ -37,15 +37,15 @@ in {
         thanos_sidecar.memory.limit = "256Mi";
         thanos_sidecar.cpu.request = "500m";
 
-        thanos_query.memory.limit = "786Mi";
-        thanos_query.cpu.request = "100m";
+        thanos_query.memory.limit = "1Gi";
+        thanos_query.cpu.request = "250m";
         thanos_query.cpu.example = "1";
 
-        thanos_compact.memory.limit = "200Mi";
-        thanos_compact.cpu.request = "100m";
+        thanos_compact.memory.limit = "1Gi";
+        thanos_compact.cpu.request = "500m";
 
         thanos_storegateway.memory.limit = "2Gi";
-        thanos_storegateway.cpu.request = "100m";
+        thanos_storegateway.cpu.request = "250m";
         thanos_storegateway.cpu.example = "500m";
       };
     })
