@@ -35,9 +35,6 @@ in {
         same value).
       '';
       resources = {
-        thanos_sidecar.memory.limit = "256Mi";
-        thanos_sidecar.cpu.request = "500m";
-
         thanos_query.memory.limit = "1Gi";
         thanos_query.cpu.request = "250m";
         thanos_query.cpu.example = "1";
@@ -51,7 +48,6 @@ in {
       };
     })
     (mkRenamedResourceOptionModule ["k8s-service-layer" "prometheus"] [
-      "thanos_sidecar"
       "thanos_query"
       "thanos_compact"
       "thanos_store"
