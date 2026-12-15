@@ -21,6 +21,7 @@ in {
     (mkRenamedOptionModule ["k8s-service-layer" "prometheus" "thanos_chart_version"] ["k8s-service-layer" "prometheus" "thanos" "helm" "chart_version"])
 
     (mkRenamedOptionModule ["k8s-service-layer" "prometheus" "thanos_store_resources"] ["k8s-service-layer" "prometheus" "thanos_storegateway_resources"])
+    (mkRenamedOptionModule ["k8s-service-layer" "prometheus" "thanos_compact_resources"] ["k8s-service-layer" "prometheus" "thanos_compactor_resources"])
     (mkRenamedOptionModule ["k8s-service-layer" "prometheus" "thanos_store_in_memory_max_size"] ["k8s-service-layer" "prometheus" "thanos_storegateway_in_memory_max_size"])
 
     (mkMultiResourceOptionsModule ["k8s-service-layer" "prometheus"] {
@@ -41,8 +42,8 @@ in {
         thanos_query.cpu.request = "250m";
         thanos_query.cpu.example = "1";
 
-        thanos_compact.memory.limit = "1Gi";
-        thanos_compact.cpu.request = "500m";
+        thanos_compactor.memory.limit = "1Gi";
+        thanos_compactor.cpu.request = "500m";
 
         thanos_storegateway.memory.limit = "2Gi";
         thanos_storegateway.cpu.request = "250m";
@@ -227,7 +228,7 @@ in {
         resolution5m = cfg.thanos_retention_resolution_5m;
         resolution1h = cfg.thanos_retention_resolution_1h;
       };
-      resources = cfg.thanos_compact_resources;
+      resources = cfg.thanos_compactor_resources;
       vpa = {
         enabled = false;
       };
